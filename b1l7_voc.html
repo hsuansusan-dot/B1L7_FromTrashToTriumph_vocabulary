@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>龍騰英文 B1 L7 (From Trash to Triumph) 單字解析與發音檢測</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    /* 脈衝動畫用於麥克風錄音 */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .mic-recording {
+      animation: pulse-ring 1.5s infinite;
+    }
+    /* 卡片平滑過渡 */
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/40 to-emerald-50/40">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 網站標題與返回首頁 -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-bold shadow-md">
+          <i class="fa-solid fa-graduation-cap text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-800 text-base sm:text-lg leading-tight">龍騰英文 B1 L7 單字發音檢核</h1>
+          <p class="text-xs text-slate-500 font-medium">From Trash to Triumph 節點式學習地圖</p>
+        </div>
+      </div>
+
+      <!-- 右側學生資訊與教師模式開關 -->
+      <div id="headerControls" class="hidden flex items-center gap-2 sm:gap-3">
+        <!-- 教師預覽模式切換 -->
+        <label class="flex items-center gap-1.5 cursor-pointer bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-amber-800 transition select-none" title="開啟後可直接點擊任意節點進行課堂演示">
+          <input type="checkbox" id="teacherModeToggle" class="accent-amber-600 w-3.5 h-3.5 rounded" onchange="toggleTeacherMode(this.checked)">
+          <i class="fa-solid fa-chalkboard-user text-amber-600"></i>
+          <span class="hidden sm:inline">教師預覽</span>
+        </label>
+
+        <!-- 學生班級座號徽章 -->
+        <div class="flex items-center gap-2 bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-xl">
+          <i class="fa-solid fa-user-graduate text-indigo-600 text-sm"></i>
+          <span id="studentBadgeText" class="text-xs sm:text-sm font-bold text-indigo-900">101班 05號</span>
+          <button onclick="logoutStudent()" class="ml-1 text-xs text-slate-400 hover:text-rose-600 transition p-1" title="切換學生">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 全域訊息提示框 (取代 alert) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium">
+      <i id="toastIcon" class="fa-solid fa-circle-info text-emerald-400 text-lg"></i>
+      <span id="toastMessage">訊息內容</span>
+    </div>
+  </div>
+
+  <!-- 主內容區塊 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- 畫面 1：學生登入介面 -->
+    <section id="loginView" class="max-w-md mx-auto mt-6 sm:mt-12 fade-in">
+      <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-600 to-emerald-600 p-6 sm:p-8 text-white text-center">
+          <div class="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mx-auto flex items-center justify-center mb-4 shadow-inner">
+            <i class="fa-solid fa-microphone-lines text-3xl text-white"></i>
+          </div>
+          <h2 class="text-2xl font-extrabold tracking-tight">歡迎進入單字發音檢測站</h2>
+          <p class="text-indigo-100 text-sm mt-1.5">龍騰高一英文 第七課 From Trash to Triumph</p>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 sm:p-8 space-y-5">
+          <div>
+            <label for="classInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+              <i class="fa-solid fa-users text-indigo-500 mr-1.5"></i>班級 (Class)
+            </label>
+            <input type="text" id="classInput" required placeholder="例如：101 或 1年2班"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition text-slate-800 font-medium" />
+          </div>
+
+          <div>
+            <label for="seatInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+              <i class="fa-solid fa-hashtag text-emerald-500 mr-1.5"></i>座號 (Seat Number)
+            </label>
+            <input type="text" id="seatInput" required placeholder="例如：05 或 12"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition text-slate-800 font-medium" />
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3.5 text-xs text-slate-600 flex items-start gap-2.5 border border-slate-200/60">
+            <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5 text-sm"></i>
+            <span>系統將自動紀錄您的四堂課節點闖關進度、發音檢測成績與課本例句測驗結果。</span>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold text-base shadow-lg shadow-indigo-200 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+            <span>開始進入學習節點</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 畫面 2：節點式檢核地圖 (Node-based Checkpoints) -->
+    <section id="mapView" class="hidden fade-in space-y-6">
+      <!-- 學習進度總覽橫幅 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 mb-2">
+            <i class="fa-solid fa-route"></i> 一堂課一節點・循序漸進檢核
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">第七課 單字片語闖關地圖</h2>
+          <p class="text-sm text-slate-500 mt-1">請依序完成每堂課的「單字解析學習」與「發音＋例句檢核」以解鎖下一節點。</p>
+        </div>
+
+        <div class="w-full sm:w-auto bg-slate-50 px-5 py-3.5 rounded-2xl border border-slate-200/80 flex items-center gap-4">
+          <div>
+            <div class="text-xs text-slate-500 font-semibold">總通關進度</div>
+            <div class="text-2xl font-black text-indigo-600"><span id="completedNodeCount">0</span> <span class="text-sm font-bold text-slate-400">/ 4 節點</span></div>
+          </div>
+          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-bold">
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 個課程節點卡片路徑 -->
+      <div id="nodesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- 由 JS 動態生成 4 個節點 -->
+      </div>
+    </section>
+
+    <!-- 畫面 3：單字/片語解析學習階段 -->
+    <section id="studyView" class="hidden fade-in space-y-5">
+      <!-- 頂部返回與進度 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-200">
+        <button onclick="goHome()" class="inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-indigo-600 transition px-2 py-1 rounded-lg">
+          <i class="fa-solid fa-arrow-left"></i> 返回節點地圖
+        </button>
+        <div class="text-center">
+          <span id="studyNodeTitle" class="text-sm font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">節點 1：triumph ~ bare</span>
+        </div>
+        <div class="text-xs font-bold text-slate-500">
+          學習進度：<span id="studyProgressText" class="text-indigo-600 text-sm">1 / 8</span>
+        </div>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+        <div id="studyProgressBar" class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full transition-all duration-300" style="width: 12.5%"></div>
+      </div>
+
+      <!-- 單字解析主卡片 -->
+      <div id="studyCard" class="bg-white rounded-3xl shadow-lg border border-slate-100 overflow-hidden">
+        <!-- 卡片上半部：單字、音標、語音示範 -->
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5 mb-2">
+                <span id="cardIndexBadge" class="px-2.5 py-0.5 rounded-md bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-xs font-bold">#1</span>
+                <span id="cardPos" class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">n.</span>
+                <span id="cardPhonetic" class="text-slate-300 font-mono text-sm">[ˋtraɪəmf]</span>
+              </div>
+              <h3 id="cardWord" class="text-3xl sm:text-5xl font-black tracking-tight text-white mb-2">triumph</h3>
+              <p id="cardMeaning" class="text-lg sm:text-xl font-bold text-amber-300">勝利、成功</p>
+            </div>
+
+            <!-- 真人語音示範按鈕組 -->
+            <div class="flex flex-col sm:flex-row gap-2">
+              <button onclick="speakCurrentWord(1.0)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-md transition active:scale-95">
+                <i class="fa-solid fa-volume-high"></i> 正常發音
+              </button>
+              <button onclick="speakCurrentWord(0.65)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition active:scale-95">
+                <i class="fa-solid fa-turtle"></i> 慢速拼讀
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 卡片下半部：字根字首解析 & 課本原汁原味例句 -->
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- 字根字首 / 記憶法 / 文法搭配解析 -->
+          <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center gap-2 text-amber-800 font-extrabold text-sm mb-2">
+              <i class="fa-solid fa-lightbulb text-amber-500 text-base"></i>
+              <span>字源拆解・記憶法與用法解析</span>
+            </div>
+            <p id="cardAnalysis" class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium">
+              解析內容載入中...
+            </p>
+          </div>
+
+          <!-- 課本原汁原味例句區 -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 text-indigo-800 font-extrabold text-sm">
+                <i class="fa-solid fa-book-open text-indigo-600"></i>
+                <span>龍騰課本原汁原味例句</span>
+              </div>
+              <button onclick="speakCurrentSentence()" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl transition">
+                <i class="fa-solid fa-play"></i> 朗讀例句
+              </button>
+            </div>
+
+            <div id="cardExamplesList" class="space-y-3">
+              <!-- 動態產生課本例句 -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部導航按鈕 -->
+      <div class="flex items-center justify-between gap-3 pt-2">
+        <button id="prevWordBtn" onclick="prevStudyWord()" class="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm shadow-sm transition disabled:opacity-40 disabled:pointer-events-none flex items-center gap-2">
+          <i class="fa-solid fa-chevron-left"></i> 上一個
+        </button>
+
+        <button id="nextWordBtn" onclick="nextStudyWord()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+          <span>下一個單字</span> <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <button id="startQuizBtn" onclick="startQuizMode()" class="hidden px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-200 transition transform active:scale-95 flex items-center gap-2">
+          <i class="fa-solid fa-microphone-lines"></i> 進入節點發音與例句檢核
+        </button>
+      </div>
+    </section>
+
+    <!-- 畫面 4：發音檢測與課本例句檢核 (Quiz Mode) -->
+    <section id="quizView" class="hidden fade-in space-y-5">
+      <!-- 頂部狀態列 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-200">
+        <button onclick="backToStudy()" class="inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-indigo-600 transition px-2 py-1 rounded-lg">
+          <i class="fa-solid fa-book"></i> 回去複習單字卡
+        </button>
+        <span id="quizNodeBadge" class="text-sm font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+          節點 1 過關檢核
+        </span>
+        <div class="text-xs font-bold text-slate-600">
+          檢核題號：<span id="quizProgressText" class="text-emerald-600 text-sm font-black">1 / 8</span>
+        </div>
+      </div>
+
+      <!-- 檢核進度條 -->
+      <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+        <div id="quizProgressBar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 12.5%"></div>
+      </div>
+
+      <!-- 雙重檢核卡片 -->
+      <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8 space-y-7">
+        <!-- 題目目標資訊 -->
+        <div class="text-center border-b border-slate-100 pb-5">
+          <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold mb-2">
+            中文提示：<span id="quizMeaningHint" class="text-indigo-700 font-extrabold">勝利、成功</span> (<span id="quizPosHint">n.</span>)
+          </span>
+          <div class="flex items-center justify-center gap-3 mt-1">
+            <h3 id="quizTargetDisplay" class="text-3xl sm:text-4xl font-black text-slate-800 tracking-wide">triumph</h3>
+            <button onclick="speakQuizTarget()" class="w-10 h-10 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition" title="聽取標準發音">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+          </div>
+          <p id="quizPhoneticHint" class="text-xs font-mono text-slate-400 mt-1">[ˋtraɪəmf]</p>
+        </div>
+
+        <!-- 關卡 A：AI 語音發音檢測 -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">1</span>
+              口說發音檢測 (Pronunciation Check)
+            </h4>
+            <span id="pronunciationStatusBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-600">
+              尚未檢測
+            </span>
+          </div>
+
+          <div class="flex flex-col items-center justify-center py-3 space-y-3">
+            <!-- 麥克風按鈕 -->
+            <button id="micBtn" onclick="startSpeechRecognition()"
+              class="w-20 h-20 rounded-full bg-gradient-to-tr from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white shadow-lg flex flex-col items-center justify-center transition transform active:scale-95 focus:outline-none">
+              <i id="micIcon" class="fa-solid fa-microphone text-2xl mb-1"></i>
+              <span id="micBtnLabel" class="text-[11px] font-bold">點擊唸出</span>
+            </button>
+
+            <!-- 辨識結果回饋區 -->
+            <div id="speechFeedbackBox" class="text-center min-h-[44px] flex flex-col items-center justify-center">
+              <p class="text-xs text-slate-500">點擊麥克風後，請清晰唸出英文單字或片語</p>
+            </div>
+
+            <!-- 教學現場防卡關：備用自我檢核按鈕 -->
+            <div class="pt-1">
+              <button onclick="manualPassPronunciation()" class="text-xs text-slate-400 hover:text-indigo-600 underline transition">
+                <i class="fa-solid fa-headset mr-1"></i>環境吵雜或無麥克風？點此跟讀後完成發音檢核
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 關卡 B：課本例句克漏字檢核 -->
+        <div class="bg-indigo-50/50 rounded-2xl p-5 border border-indigo-100 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">2</span>
+              課本例句克漏字檢核 (Context Spelling)
+            </h4>
+            <span id="clozeStatusBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-600">
+              待作答
+            </span>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-indigo-100 space-y-2">
+            <p id="clozeSentenceEn" class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed">
+              The soccer team’s moment of <span class="text-indigo-600 font-mono font-bold underline">t______h</span> came when the final goal was scored.
+            </p>
+            <p id="clozeSentenceZh" class="text-xs sm:text-sm text-slate-500">
+              這支足球隊的勝利時刻在踢進最後一球時到來了。
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="clozeInput" placeholder="請輸入完整單字或片語（注意時態/單複數）..."
+              onkeydown="if(event.key==='Enter') checkClozeAnswer()"
+              class="flex-1 px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none font-bold text-slate-800 bg-white" />
+            <button onclick="checkClozeAnswer()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition whitespace-nowrap">
+              檢查拼字
+            </button>
+          </div>
+          <div id="clozeFeedbackMsg" class="text-xs font-bold hidden"></div>
+        </div>
+
+        <!-- 下一題 / 完成節點按鈕 -->
+        <div class="flex justify-end pt-2">
+          <button id="nextQuizBtn" onclick="nextQuizItem()" disabled
+            class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2">
+            <span id="nextQuizBtnText">完成本題檢核，前往下一題</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 畫面 5：節點通關結算報告 -->
+    <section id="resultView" class="hidden max-w-xl mx-auto fade-in">
+      <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden text-center">
+        <div class="bg-gradient-to-br from-emerald-500 via-teal-600 to-indigo-700 p-8 text-white relative">
+          <div class="w-20 h-20 bg-amber-400 text-amber-950 rounded-full mx-auto flex items-center justify-center text-4xl shadow-lg mb-4 border-4 border-white/30">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold tracking-wider uppercase">Checkpoint Cleared!</span>
+          <h2 id="resultNodeTitle" class="text-2xl sm:text-3xl font-black mt-2">節點 1 通關完成！</h2>
+          <p class="text-emerald-100 text-sm mt-1">恭喜完成本堂課單字解析與發音例句檢核</p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- 成績數據網格 -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 text-left">
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+              <div class="text-xs text-slate-500 font-bold">學生班級座號</div>
+              <div id="resStudentInfo" class="text-lg font-black text-slate-800 mt-0.5">101班 05號</div>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+              <div class="text-xs text-slate-500 font-bold">完成時間</div>
+              <div id="resTimestamp" class="text-sm font-extrabold text-slate-700 mt-1">2026/12/09 10:15</div>
+            </div>
+            <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+              <div class="text-xs text-indigo-600 font-bold">發音檢測通過率</div>
+              <div id="resPronounceRate" class="text-2xl font-black text-indigo-700 mt-0.5">100%</div>
+            </div>
+            <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+              <div class="text-xs text-emerald-600 font-bold">課本例句正確率</div>
+              <div id="resClozeRate" class="text-2xl font-black text-emerald-700 mt-0.5">100%</div>
+            </div>
+          </div>
+
+          <!-- 隱藏的複製文字區 -->
+          <textarea id="copyReportTextarea" class="sr-only" readonly></textarea>
+
+          <!-- 操作按鈕 -->
+          <div class="space-y-3">
+            <button onclick="copyScoreReport()"
+              class="w-full py-3.5 px-6 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm sm:text-base shadow-md shadow-amber-200 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-copy"></i> 一鍵複製成績回報給老師
+            </button>
+
+            <button onclick="goHome()"
+              class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-map-location-dot"></i> 返回地圖解鎖下一堂課節點
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="text-center py-5 text-xs text-slate-400 border-t border-slate-200/60 bg-white/50 mt-8">
+    龍騰文化 高一英文第一冊第7課 (From Trash to Triumph) 數位輔助教學系統
+  </footer>
+
+  <!-- 核心資料庫與互動邏輯 -->
+  <script>
+    // ==========================================
+    // 1. 龍騰英文 B1 L7 完整四節點課程資料庫
+    // ==========================================
+    const LESSON_NODES = [
+      {
+        id: 1,
+        lessonLabel: "第一堂課・節點 1",
+        rangeTitle: "triumph ~ bare",
+        subtitle: "核心單字 #1 ~ #8（垃圾變黃金的奇蹟起點）",
+        color: "indigo",
+        items: [
+          {
+            id: 1,
+            word: "triumph",
+            phonetic: "[ˋtraɪəmf]",
+            pos: "n. / v.",
+            meaning: "勝利、成功；戰勝",
+            analysis: "【字源與搭配】源自古羅馬凱旋式 (triumphus)。常用搭配：a moment of triumph（勝利時刻）、triumph over...（戰勝……）、in triumph（得意洋洋地、凱旋地）。",
+            examples: [
+              { en: "The soccer team’s moment of triumph came when the final goal was scored.", zh: "這支足球隊的勝利時刻在踢進最後一球時到來了。" },
+              { en: "The success of the pop star’s new album is a triumph over critics who said she would never make great music again.", zh: "這位流行歌手新專輯的成功，是對那些曾說她再也做不出好音樂的評論家的一大勝利。" },
+              { en: "When the actor was presented with the award, he smiled in triumph and waved to the audience.", zh: "當這位演員獲頒獎項時，他得意地微笑並向觀眾揮手。" }
+            ],
+            cloze: {
+              sentenceEn: "The soccer team’s moment of t______h came when the final goal was scored.",
+              sentenceZh: "這支足球隊的勝利時刻在踢進最後一球時到來了。",
+              answer: "triumph"
+            }
+          },
+          {
+            id: 2,
+            word: "apply",
+            phonetic: "[əˋplaɪ]",
+            pos: "v.",
+            meaning: "申請；應用、塗抹",
+            analysis: "【字根字首】ap- (朝向) + ply (折疊/貼近) → 貼近某事物。重要搭配：apply for + 職位/獎學金（申請……）；apply A to B（將A應用於B）。三態：apply - applied - applied。",
+            examples: [
+              { en: "To apply for the job, Mary had to fill out several forms and send them to the company.", zh: "為了申請這份工作，Mary必須填寫好幾份表格並寄給公司。" }
+            ],
+            cloze: {
+              sentenceEn: "To a______y for the job, Mary had to fill out several forms and send them to the company.",
+              sentenceZh: "為了申請這份工作，Mary必須填寫好幾份表格並寄給公司。",
+              answer: "apply"
+            }
+          },
+          {
+            id: 3,
+            word: "application",
+            phonetic: "[͵æpləˋkeʃən]",
+            pos: "n.",
+            meaning: "申請、申請書；應用程式 (App)",
+            analysis: "【詞類變化】apply (v.) 去掉 y 加上 -ication 成為名詞。常用搭配：a letter of application（申請信）、make an application for...（提出……的申請）。手機裡的 App 就是它的縮寫！",
+            examples: [
+              { en: "In Joy’s letter of application, she explained why she wanted to study at the university.", zh: "在Joy的申請信中，她解釋了為什麼她想在這所大學就讀。" },
+              { en: "You should make an early application for the passport in case it takes longer than you expect.", zh: "你應該提早申請護照，以免花費比你預期更長的時間。" }
+            ],
+            cloze: {
+              sentenceEn: "In Joy’s letter of a______n, she explained why she wanted to study at the university.",
+              sentenceZh: "在Joy的申請信中，她解釋了為什麼她想在這所大學就讀。",
+              answer: "application"
+            }
+          },
+          {
+            id: 4,
+            word: "applicant",
+            phonetic: "[ˋæpləkənt]",
+            pos: "n.",
+            meaning: "申請人",
+            analysis: "【字尾辨識】字尾 -ant 常表示「做……的人」（如 assistant 助手、participant 參與者）。apply 加上 -ant 即為「申請人」。",
+            examples: [
+              { en: "A suitable applicant for the position of manager will be someone with strong leadership and communication skills.", zh: "經理職位的合適申請人必須具備強大的領導與溝通能力。" }
+            ],
+            cloze: {
+              sentenceEn: "A suitable a______t for the position of manager will be someone with strong leadership and communication skills.",
+              sentenceZh: "經理職位的合適申請人必須具備強大的領導與溝通能力。",
+              answer: "applicant"
+            }
+          },
+          {
+            id: 5,
+            word: "instrument",
+            phonetic: "[ˋɪnstrəmənt]",
+            pos: "n.",
+            meaning: "樂器；儀器、工具",
+            analysis: "【字根字首】in- (在內) + stru (建造/裝備，同 structure) + -ment (名詞字尾)。一字兩義：在音樂領域指「樂器」(musical instrument)，在科學領域指精密「儀器」。",
+            examples: [
+              { en: "Harry can play several instruments, such as the piano and the trumpet.", zh: "Harry會演奏好幾種樂器，例如鋼琴和小號。" },
+              { en: "In our testing center, we use many different scientific instruments to do our experiments.", zh: "在我們的檢測中心，我們使用許多不同的科學儀器來做實驗。" }
+            ],
+            cloze: {
+              sentenceEn: "Harry can play several i______ts, such as the piano and the trumpet.",
+              sentenceZh: "Harry會演奏好幾種樂器，例如鋼琴和小號。",
+              answer: "instruments"
+            }
+          },
+          {
+            id: 6,
+            word: "somehow",
+            phonetic: "[ˋsʌm͵haʊ]",
+            pos: "adv.",
+            meaning: "不知怎麼地；以某種方式",
+            analysis: "【複合字記憶】some (某種) + how (方式) → 以某種方式、不知怎麼地。通常放在句首或動詞前修飾整句話。",
+            examples: [
+              { en: "When Gina lost her keys, her dog somehow knew exactly where to find them.", zh: "當Gina弄丟鑰匙時，她的狗不知怎麼地確切知道要去哪裡找到它們。" }
+            ],
+            cloze: {
+              sentenceEn: "When Gina lost her keys, her dog s______w knew exactly where to find them.",
+              sentenceZh: "當Gina弄丟鑰匙時，她的狗不知怎麼地確切知道要去哪裡找到它們。",
+              answer: "somehow"
+            }
+          },
+          {
+            id: 7,
+            word: "barely",
+            phonetic: "[ˋbɛrlɪ]",
+            pos: "adv.",
+            meaning: "幾乎不、勉強才",
+            analysis: "【文法重點】bare (光禿的/僅僅) + -ly → 幾乎不。屬於「否定副詞」（同 hardly, scarcely），句中已有 barely 時不可再加 not，附加問句要用肯定！",
+            examples: [
+              { en: "Justin and Kate could barely believe their ears when the doctor told them they were going to have twins.", zh: "當醫生告訴Justin和Kate他們將要懷雙胞胎時，他們幾乎不敢相信自己的耳朵。" }
+            ],
+            cloze: {
+              sentenceEn: "Justin and Kate could b______y believe their ears when the doctor told them they were going to have twins.",
+              sentenceZh: "當醫生告訴Justin和Kate他們將要懷雙胞胎時，他們幾乎不敢相信自己的耳朵。",
+              answer: "barely"
+            }
+          },
+          {
+            id: 8,
+            word: "bare",
+            phonetic: "[bɛr]",
+            pos: "adj.",
+            meaning: "光禿禿的、赤裸的、無遮蔽的",
+            analysis: "【詞義與搭配】指沒有覆蓋物的狀態。常見搭配：in bare feet / barefoot（赤腳）、bare hands（赤手空拳）、bare trees（光禿禿的樹）。注意與 bear（熊/忍受）同音但拼法不同。",
+            examples: [
+              { en: "It is traditional in Thailand to enter temples in bare feet or socks.", zh: "在泰國，赤腳或穿襪子進入寺廟是傳統習俗。" }
+            ],
+            cloze: {
+              sentenceEn: "It is traditional in Thailand to enter temples in b______e feet or socks.",
+              sentenceZh: "在泰國，赤腳或穿襪子進入寺廟是傳統習俗。",
+              answer: "bare"
+            }
+          }
+        ]
+      },
+      {
+        id: 2,
+        lessonLabel: "第二堂課・節點 2",
+        rangeTitle: "invaluable ~ dazzle",
+        subtitle: "核心單字 #9 ~ #15（音樂與鼓勵的力量）",
+        color: "emerald",
+        items: [
+          {
+            id: 9,
+            word: "invaluable",
+            phonetic: "[ɪnˋvæljʊəb!]",
+            pos: "adj.",
+            meaning: "極寶貴的、無價的",
+            analysis: "【易混淆字根】注意！這裡的 in- 不是「沒有價值」，而是「無法用價格衡量的」→ 極其寶貴的（= priceless）。「沒有價值的」英文是 valueless 或 worthless。",
+            examples: [
+              { en: "Eric’s grandma has a lot of life experience, so her advice is invaluable to him.", zh: "Eric的奶奶有很多人生經驗，所以她的建議對他來說極為寶貴。" }
+            ],
+            cloze: {
+              sentenceEn: "Eric’s grandma has a lot of life experience, so her advice is i______e to him.",
+              sentenceZh: "Eric的奶奶有很多人生經驗，所以她的建議對他來說極為寶貴。",
+              answer: "invaluable"
+            }
+          },
+          {
+            id: 10,
+            word: "encouragement",
+            phonetic: "[ɪnˋkɝɪdʒmənt]",
+            pos: "n.",
+            meaning: "鼓勵、激勵",
+            analysis: "【字根字首】en- (使) + courage (勇氣) + -ment (名詞字尾) → 給予勇氣的事物，即「鼓勵」（不可數名詞）。",
+            examples: [
+              { en: "My mom’s encouragement helped me feel less nervous before the school play.", zh: "媽媽的鼓勵幫助我在學校話劇演出前感到不那麼緊張。" }
+            ],
+            cloze: {
+              sentenceEn: "My mom’s e______t helped me feel less nervous before the school play.",
+              sentenceZh: "媽媽的鼓勵幫助我在學校話劇演出前感到不那麼緊張。",
+              answer: "encouragement"
+            }
+          },
+          {
+            id: 11,
+            word: "encourage",
+            phonetic: "[ɪnˋkɝɪdʒ]",
+            pos: "v.",
+            meaning: "鼓勵、激勵",
+            analysis: "【必考句型】encourage + 人 + to V（鼓勵某人去做某事）。字首 en- 放在名詞或形容詞前常構成動詞，如 enrich（使豐富）、enlarge（擴大）。",
+            examples: [
+              { en: "Sarah’s friends encouraged her to improve her health by jogging every morning and eating more fruits and vegetables.", zh: "Sarah的朋友們鼓勵她每天早上慢跑並多吃蔬果來改善健康。" }
+            ],
+            cloze: {
+              sentenceEn: "Sarah’s friends e______ed her to improve her health by jogging every morning and eating more fruits and vegetables.",
+              sentenceZh: "Sarah的朋友們鼓勵她每天早上慢跑並多吃蔬果來改善健康。",
+              answer: "encouraged"
+            }
+          },
+          {
+            id: 12,
+            word: "discourage",
+            phonetic: "[dɪsˋkɝɪdʒ]",
+            pos: "v.",
+            meaning: "勸阻、使氣餒",
+            analysis: "【反義字首與句型】dis- (否定/相反) + courage (勇氣) → 奪走勇氣。必考搭配：discourage + 人 + from V-ing（勸阻某人不要做某事）。",
+            examples: [
+              { en: "Because Lisa’s parents worried about her safety, they discouraged her from staying out late at night.", zh: "因為Lisa的父母擔心她的安全，他們勸阻她不要在深夜待在外面。" }
+            ],
+            cloze: {
+              sentenceEn: "Because Lisa’s parents worried about her safety, they d______ed her from staying out late at night.",
+              sentenceZh: "因為Lisa的父母擔心她的安全，他們勸阻她不要在深夜待在外面。",
+              answer: "discouraged"
+            }
+          },
+          {
+            id: 13,
+            word: "concert",
+            phonetic: "[ˋkɑnsɚt]",
+            pos: "n.",
+            meaning: "音樂會、演唱會",
+            analysis: "【字根與搭配】con- (共同) + cert (協調/結合) → 各種樂器與聲音協調合奏。搭配：go to a concert（去聽音樂會）、give/hold a concert（舉辦音樂會）。",
+            examples: [
+              { en: "Tom and Karen went to a classical concert to celebrate one year of marriage.", zh: "Tom和Karen去聽了一場古典音樂會來慶祝結婚一週年。" }
+            ],
+            cloze: {
+              sentenceEn: "Tom and Karen went to a classical c______t to celebrate one year of marriage.",
+              sentenceZh: "Tom和Karen去聽了一場古典音樂會來慶祝結婚一週年。",
+              answer: "concert"
+            }
+          },
+          {
+            id: 14,
+            word: "receive",
+            phonetic: "[rɪˋsiv]",
+            pos: "v.",
+            meaning: "收到、獲得、接待",
+            analysis: "【字根拆解】re- (向後/回) + ceive (拿/取，同 accept, deceive) → 拿回來、收到。搭配：receive A from B（從B那裡收到A）。",
+            examples: [
+              { en: "Andy received a pair of gloves from his girlfriend as a Christmas gift.", zh: "Andy從他女朋友那裡收到一副手套作為聖誕禮物。" }
+            ],
+            cloze: {
+              sentenceEn: "Andy r______ed a pair of gloves from his girlfriend as a Christmas gift.",
+              sentenceZh: "Andy從他女朋友那裡收到一副手套作為聖誕禮物。",
+              answer: "received"
+            }
+          },
+          {
+            id: 15,
+            word: "dazzle",
+            phonetic: "[ˋdæz!]",
+            pos: "v.",
+            meaning: "使目眩、使眼花；使讚嘆不已",
+            analysis: "【一字兩義】本義指強光「刺眼、使目眩」，引申為才華或美貌令人「驚豔、讚嘆不已」。搭配：dazzle sb. with sth.（以某事物令某人讚嘆）。",
+            examples: [
+              { en: "During his performance, the guitar player dazzled the audience with his unbelievable skills.", zh: "在表演期間，這位吉他手以他令人難以置信的技巧讓觀眾讚嘆不已。" },
+              { en: "While Jerry was driving at night, the lights from another car dazzled him, and he almost had an accident.", zh: "當Jerry晚上開車時，另一輛車的燈光刺得他眼花，他差點發生車禍。" }
+            ],
+            cloze: {
+              sentenceEn: "During his performance, the guitar player d______ed the audience with his unbelievable skills.",
+              sentenceZh: "在表演期間，這位吉他手以他令人難以置信的技巧讓觀眾讚嘆不已。",
+              answer: "dazzled"
+            }
+          }
+        ]
+      },
+      {
+        id: 3,
+        lessonLabel: "第三堂課・節點 3",
+        rangeTitle: "potential ~ pursuit",
+        subtitle: "核心單字 #16 ~ #25（信念、決心與夢想追尋）",
+        color: "amber",
+        items: [
+          {
+            id: 16,
+            word: "potential",
+            phonetic: "[pəˋtɛnʃəl]",
+            pos: "n. / adj.",
+            meaning: "潛力、可能性；潛在的",
+            analysis: "【字根與搭配】pot- (力量/能力，同 power) + -ential。名詞搭配：reach one's full potential（發揮全部潛力）；形容詞搭配：potential danger（潛在危險）。",
+            examples: [
+              { en: "With the help of their new coach, the baseball players are able to reach their full potential in games.", zh: "在新教練的幫助下，棒球員們能夠在比賽中發揮他們的全部潛力。" },
+              { en: "This report shows that the potential for traffic accidents increases on rainy days.", zh: "這份報告顯示，雨天發生交通事故的可能性會增加。" },
+              { en: "Self-driving cars pose potential dangers, including technical problems and difficulties in understanding road situations.", zh: "自動駕駛汽車帶來潛在的危險，包括技術問題以及難以理解路況。" }
+            ],
+            cloze: {
+              sentenceEn: "With the help of their new coach, the baseball players are able to reach their full p______l in games.",
+              sentenceZh: "在新教練的幫助下，棒球員們能夠在比賽中發揮他們的全部潛力。",
+              answer: "potential"
+            }
+          },
+          {
+            id: 17,
+            word: "scream",
+            phonetic: "[skrim]",
+            pos: "v. / n.",
+            meaning: "尖叫、高聲喊叫",
+            analysis: "【擬聲聯想】sc- 帶有尖銳聲音的感覺。名詞搭配：let out a scream（發出一聲尖叫）；動詞搭配：scream in terror/delight（驚恐地/高興地尖叫）。",
+            examples: [
+              { en: "The children let out screams of delight during the roller-coaster ride.", zh: "孩子們在搭雲霄飛車時發出了喜悅的尖叫聲。" },
+              { en: "Nancy screamed in terror when she was shaken awake by a powerful earthquake in the middle of the night.", zh: "當Nancy半夜被一場強烈地震搖醒時，她驚恐地尖叫起來。" }
+            ],
+            cloze: {
+              sentenceEn: "The children let out s______ms of delight during the roller-coaster ride.",
+              sentenceZh: "孩子們在搭雲霄飛車時發出了喜悅的尖叫聲。",
+              answer: "screams"
+            }
+          },
+          {
+            id: 18,
+            word: "dizzy",
+            phonetic: "[ˋdɪzɪ]",
+            pos: "adj.",
+            meaning: "頭暈目眩的",
+            analysis: "【常見搭配】feel/get dizzy（感到頭暈）。除了生理上的暈眩，也可形容因極度興奮或驚訝而頭昏腦脹（dizzy with excitement）。",
+            examples: [
+              { en: "When my favorite band announced that they were coming to perform in my hometown, I felt dizzy with excitement.", zh: "當我最喜歡的樂團宣布他們要來我的家鄉表演時，我興奮得頭暈目眩。" }
+            ],
+            cloze: {
+              sentenceEn: "When my favorite band announced that they were coming to perform in my hometown, I felt d______y with excitement.",
+              sentenceZh: "當我最喜歡的樂團宣布他們要來我的家鄉表演時，我興奮得頭暈目眩。",
+              answer: "dizzy"
+            }
+          },
+          {
+            id: 19,
+            word: "overseas",
+            phonetic: "[ˋovɚˋsiz]",
+            pos: "adv. / adj.",
+            meaning: "在海外、向海外；海外的",
+            analysis: "【複合字記憶】over (跨越) + seas (海洋) → 跨越大海的，即「海外的 / 在海外」。搭配：live/study overseas（在海外生活/留學）、overseas students（外籍生/留學生）。",
+            examples: [
+              { en: "After Tina quit her job, she lived overseas in South America for a year to experience life in a different culture.", zh: "Tina辭掉工作後，她在南美洲的海外生活了一年，以體驗不同文化的生活。" },
+              { en: "Many overseas students come to this university to study and make friends from all over the world.", zh: "許多外籍學生來到這所大學就讀，並結交來自世界各地的朋友。" }
+            ],
+            cloze: {
+              sentenceEn: "After Tina quit her job, she lived o______s in South America for a year to experience life in a different culture.",
+              sentenceZh: "Tina辭掉工作後，她在南美洲的海外生活了一年，以體驗不同文化的生活。",
+              answer: "overseas"
+            }
+          },
+          {
+            id: 20,
+            word: "determination",
+            phonetic: "[dɪ͵tɝməˋneʃən]",
+            pos: "n.",
+            meaning: "決心、毅力",
+            analysis: "【字根拆解】de- (完全) + termin (界線，同 terminal 終點站) + -ation → 劃定界線不再動搖，即「決心」。搭配：show strong determination to V（展現做某事的堅強決心）。",
+            examples: [
+              { en: "Kevin showed strong determination to improve his swimming skills by taking lessons every week and practicing diligently in his free time.", zh: "Kevin透過每週上課並在空閒時間勤奮練習，展現了提升游泳技巧的堅強決心。" }
+            ],
+            cloze: {
+              sentenceEn: "Kevin showed strong d______n to improve his swimming skills by taking lessons every week and practicing diligently in his free time.",
+              sentenceZh: "Kevin透過每週上課並在空閒時間勤奮練習，展現了提升游泳技巧的堅強決心。",
+              answer: "determination"
+            }
+          },
+          {
+            id: 21,
+            word: "determine",
+            phonetic: "[dɪˋtɝmɪn]",
+            pos: "v.",
+            meaning: "決定、下定決心",
+            analysis: "【詞類與句型】determination 的動詞。常用句型：determine to V（下定決心做……）或 be determined to V（下定決心的）。",
+            examples: [
+              { en: "The meeting will determine when we can start hiring new workers.", zh: "這場會議將決定我們何時可以開始雇用新員工。" }
+            ],
+            cloze: {
+              sentenceEn: "The meeting will d______e when we can start hiring new workers.",
+              sentenceZh: "這場會議將決定我們何時可以開始雇用新員工。",
+              answer: "determine"
+            }
+          },
+          {
+            id: 22,
+            word: "faith",
+            phonetic: "[feθ]",
+            pos: "n.",
+            meaning: "信心、信念、信仰",
+            analysis: "【重要搭配】have faith in...（對……有信心，同 believe in / trust）。反義詞為 doubt（懷疑）。",
+            examples: [
+              { en: "Although we were losing at halftime, our teacher had faith in our ability to turn the game around and win.", zh: "雖然我們在中場休息時處於落後，但老師對我們扭轉比賽並獲勝的能力很有信心。" }
+            ],
+            cloze: {
+              sentenceEn: "Although we were losing at halftime, our teacher had f______h in our ability to turn the game around and win.",
+              sentenceZh: "雖然我們在中場休息時處於落後，但老師對我們扭轉比賽並獲勝的能力很有信心。",
+              answer: "faith"
+            }
+          },
+          {
+            id: 23,
+            word: "faithful",
+            phonetic: "[ˋfeθfəl]",
+            pos: "adj.",
+            meaning: "忠實的、忠誠的",
+            analysis: "【字尾變化】faith (信念) + -ful (充滿……的) → 充滿信念與忠誠的。搭配：be faithful to...（對……忠誠）。",
+            examples: [
+              { en: "At their wedding, Nick and Fiona promised to remain faithful to each other forever.", zh: "在他們的婚禮上，Nick和Fiona承諾永遠對彼此保持忠誠。" }
+            ],
+            cloze: {
+              sentenceEn: "At their wedding, Nick and Fiona promised to remain f______l to each other forever.",
+              sentenceZh: "在他們的婚禮上，Nick和Fiona承諾永遠對彼此保持忠誠。",
+              answer: "faithful"
+            }
+          },
+          {
+            id: 24,
+            word: "pursue",
+            phonetic: "[pɚˋsu]",
+            pos: "v.",
+            meaning: "追求、追捕、從事",
+            analysis: "【字根記憶】pur- (向前) + sue (跟隨) → 一直向前跟隨，即「追求（夢想/目標）」或「追捕（嫌犯）」。搭配：pursue one's goal/dream。",
+            examples: [
+              { en: "Harriet practices very hard to pursue her goal of becoming a successful dancer.", zh: "Harriet非常努力練習，以追求成為一名成功舞者的目標。" },
+              { en: "The police officers pursued the thief through the streets of the city until they caught him.", zh: "警察們穿過城市街道追捕小偷，直到抓到他為止。" }
+            ],
+            cloze: {
+              sentenceEn: "Harriet practices very hard to p______e her goal of becoming a successful dancer.",
+              sentenceZh: "Harriet非常努力練習，以追求成為一名成功舞者的目標。",
+              answer: "pursue"
+            }
+          },
+          {
+            id: 25,
+            word: "pursuit",
+            phonetic: "[pɚˋsut]",
+            pos: "n.",
+            meaning: "追求、追趕",
+            analysis: "【詞類與片語】pursue 的名詞形式。極重要介系詞片語：in pursuit of...（為了追求……、追趕……）。",
+            examples: [
+              { en: "Many young people are leaving this poor village in pursuit of a better job.", zh: "許多年輕人正離開這個貧窮的村莊，去追求更好的工作。" }
+            ],
+            cloze: {
+              sentenceEn: "Many young people are leaving this poor village in p______t of a better job.",
+              sentenceZh: "許多年輕人正離開這個貧窮的村莊，去追求更好的工作。",
+              answer: "pursuit"
+            }
+          }
+        ]
+      },
+      {
+        id: 4,
+        lessonLabel: "第四堂課・節點 4",
+        rangeTitle: "tons of ~ as soon as",
+        subtitle: "核心片語 #26 ~ #32（課本高頻片語與句型）",
+        color: "rose",
+        items: [
+          {
+            id: 26,
+            word: "tons of",
+            phonetic: "[tʌnz əv]",
+            pos: "phr.",
+            meaning: "許多的、大量的",
+            analysis: "【片語用法】ton 原指「公噸」，複數 tons of 形象化地表示「成噸的、非常多的」，後面可接「可數複數名詞」或「不可數名詞」（如 tons of work / tons of books）。",
+            examples: [
+              { en: "Emily spends little time with her family because she has tons of work to do every day.", zh: "Emily很少有時間陪家人，因為她每天都有大量的工作要做。" }
+            ],
+            cloze: {
+              sentenceEn: "Emily spends little time with her family because she has ______ ______ work to do every day.",
+              sentenceZh: "Emily很少有時間陪家人，因為她每天都有大量的工作要做。",
+              answer: "tons of"
+            }
+          },
+          {
+            id: 27,
+            word: "look for",
+            phonetic: "[lʊk fɔr]",
+            pos: "phr.",
+            meaning: "尋找",
+            analysis: "【動詞辨析】look for 強調「尋找的動作與過程」；find 則強調「找到的結果」。注意過去式變化：look → looked。",
+            examples: [
+              { en: "David looked for his lost phone all over the house but couldn’t find it.", zh: "David找遍房子找他弄丟的手機，可是卻找不到。" }
+            ],
+            cloze: {
+              sentenceEn: "David ______ ______ his lost phone all over the house but couldn’t find it.",
+              sentenceZh: "David找遍房子找他弄丟的手機，可是卻找不到。",
+              answer: "looked for"
+            }
+          },
+          {
+            id: 28,
+            word: "make a living",
+            phonetic: "[mek ə ˋlɪvɪŋ]",
+            pos: "phr.",
+            meaning: "謀生、賺錢維生",
+            analysis: "【高頻搭配】make a living (by + V-ing)（靠做某事謀生），同義片語為 earn a living。",
+            examples: [
+              { en: "Joe makes a living by working as a cook in an Italian restaurant.", zh: "Joe在一間義式餐廳當廚師來謀生。" }
+            ],
+            cloze: {
+              sentenceEn: "Joe ______ ______ ______ by working as a cook in an Italian restaurant.",
+              sentenceZh: "Joe在一間義式餐廳當廚師來謀生。",
+              answer: "makes a living"
+            }
+          },
+          {
+            id: 29,
+            word: "look forward to",
+            phonetic: "[lʊk ˋfɔrwɚd tu]",
+            pos: "phr.",
+            meaning: "期待、盼望",
+            analysis: "【大考必考文法】這裡的 to 是「介系詞」，不是不定詞！因此後面必須接「名詞 (N)」或「動名詞 (V-ing)」，例如：look forward to seeing you。",
+            examples: [
+              { en: "Betsy is really looking forward to her first trip to Europe this summer.", zh: "Betsy真的期盼這夏天第一次到歐洲的旅行。" }
+            ],
+            cloze: {
+              sentenceEn: "Betsy is really ______ ______ ______ her first trip to Europe this summer.",
+              sentenceZh: "Betsy真的期盼這夏天第一次到歐洲的旅行。",
+              answer: "looking forward to"
+            }
+          },
+          {
+            id: 30,
+            word: "be carried away",
+            phonetic: "[bi ˋkærɪd əˋwe]",
+            pos: "phr.",
+            meaning: "陶醉、忘我；失去控制",
+            analysis: "【字面聯想】carry away 字面是「被帶走」，形容人的思緒或情緒被音樂、故事完全帶走，即「陶醉其中」或「激動得失去控制」（可用 be 或 get carried away）。",
+            examples: [
+              { en: "During the movie, I was carried away by the touching love story between the two main characters.", zh: "看電影時，我陶醉在那兩位主角的感人愛情故事裡。" },
+              { en: "While Sam was watching the basketball game, he got carried away and cheered louder than everyone else in the stadium.", zh: "當Sam看著籃球賽時，他興奮不已，叫得比體育館裡的其他人更大聲。" }
+            ],
+            cloze: {
+              sentenceEn: "During the movie, I ______ ______ ______ by the touching love story between the two main characters.",
+              sentenceZh: "看電影時，我陶醉在那兩位主角的感人愛情故事裡。",
+              answer: "was carried away"
+            }
+          },
+          {
+            id: 31,
+            word: "come out of",
+            phonetic: "[kʌm aʊt əv]",
+            pos: "phr.",
+            meaning: "由……產生、源自、從……出來",
+            analysis: "【課文核心概念】垃圾掩埋場的廢棄物變成了美麗的樂器——美好的事物「源自於」艱難的環境（come out of）。過去式為 came out of。",
+            examples: [
+              { en: "The athlete’s victory at the swim race came out of many months of hard work.", zh: "那運動員游泳比賽之所以會獲勝是因為數月來的努力。" }
+            ],
+            cloze: {
+              sentenceEn: "The athlete’s victory at the swim race ______ ______ ______ many months of hard work.",
+              sentenceZh: "那運動員游泳比賽之所以會獲勝是因為數月來的努力。",
+              answer: "came out of"
+            }
+          },
+          {
+            id: 32,
+            word: "as soon as",
+            phonetic: "[æz sun æz]",
+            pos: "conj.",
+            meaning: "一……就……",
+            analysis: "【連接詞用法】引導時間副詞子句，表示兩個動作緊接著發生。若描述過去連續發生的兩件事，前後子句皆用過去簡單式（如例句中的 stopped 與 rushed）。",
+            examples: [
+              { en: "As soon as the rain stopped, the children rushed outside to play in the sunny park.", zh: "雨一停，小孩們就衝到外面、到陽光明媚的公園裡玩。" }
+            ],
+            cloze: {
+              sentenceEn: "______ ______ ______ the rain stopped, the children rushed outside to play in the sunny park.",
+              sentenceZh: "雨一停，小孩們就衝到外面、到陽光明媚的公園裡玩。",
+              answer: "As soon as"
+            }
+          }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 2. 應用程式狀態管理 (State)
+    // ==========================================
+    let currentUser = null; // { classId, seatId, key }
+    let userProgress = {
+      unlockedNode: 1,
+      completedNodes: {} // { 1: { pronounceRate, clozeRate, timestamp } }
+    };
+    let teacherMode = false;
+
+    // 當前學習/測驗狀態
+    let activeNode = null;
+    let currentStudyIndex = 0;
+
+    // 測驗狀態
+    let currentQuizIndex = 0;
+    let quizResults = []; // [{ id, word, pronounced: bool, clozeCorrect: bool }]
+    let currentItemPronounced = false;
+    let currentItemClozeDone = false;
+    let recognitionInstance = null;
+    let isRecording = false;
+
+    // ==========================================
+    // 3. 初始化與登入儲存邏輯 (LocalStorage)
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // 檢查是否有上次登入紀錄
+      const savedSession = localStorage.getItem('lt_b1l7_active_user');
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          if (parsed && parsed.classId && parsed.seatId) {
+            loginWithStudent(parsed.classId, parsed.seatId);
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    });
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const classId = document.getElementById('classInput').value.trim();
+      const seatId = document.getElementById('seatInput').value.trim();
+      if (!classId || !seatId) {
+        showToast('請完整輸入班級與座號！', 'error');
+        return;
+      }
+      loginWithStudent(classId, seatId);
+    }
+
+    function loginWithStudent(classId, seatId) {
+      const storageKey = `lt_b1l7_progress_${classId}_${seatId}`;
+      currentUser = { classId, seatId, key: storageKey };
+      localStorage.setItem('lt_b1l7_active_user', JSON.stringify({ classId, seatId }));
+
+      // 讀取該學生進度
+      const rawProgress = localStorage.getItem(storageKey);
+      if (rawProgress) {
+        try {
+          userProgress = JSON.parse(rawProgress);
+        } catch (e) {
+          userProgress = { unlockedNode: 1, completedNodes: {} };
+        }
+      } else {
+        userProgress = { unlockedNode: 1, completedNodes: {} };
+      }
+
+      // 更新頂部導覽列
+      document.getElementById('studentBadgeText').textContent = `${classId}班 ${seatId}號`;
+      document.getElementById('headerControls').classList.remove('hidden');
+
+      showToast(`歡迎 ${classId}班 ${seatId}號 同學！`, 'success');
+      goHome();
+    }
+
+    function logoutStudent() {
+      localStorage.removeItem('lt_b1l7_active_user');
+      currentUser = null;
+      document.getElementById('headerControls').classList.add('hidden');
+      document.getElementById('classInput').value = '';
+      document.getElementById('seatInput').value = '';
+      switchView('loginView');
+    }
+
+    function saveProgress() {
+      if (!currentUser) return;
+      localStorage.setItem(currentUser.key, JSON.stringify(userProgress));
+    }
+
+    function toggleTeacherMode(checked) {
+      teacherMode = checked;
+      showToast(checked ? '已開啟教師預覽模式（可點擊任意節點）' : '已關閉教師預覽模式', 'info');
+      if (!document.getElementById('mapView').classList.contains('hidden')) {
+        renderNodeMap();
+      }
+    }
+
+    // ==========================================
+    // 4. 畫面切換與通知提示
+    // ==========================================
+    function switchView(viewId) {
+      ['loginView', 'mapView', 'studyView', 'quizView', 'resultView'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      if (!currentUser) {
+        switchView('loginView');
+        return;
+      }
+      stopSpeech();
+      renderNodeMap();
+      switchView('mapView');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMessage');
+
+      text.textContent = msg;
+      icon.className = 'fa-solid text-lg ' + (
+        type === 'success' ? 'fa-circle-check text-emerald-400' :
+        type === 'error' ? 'fa-circle-exclamation text-rose-400' :
+        'fa-circle-info text-amber-400'
+      );
+
+      box.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // ==========================================
+    // 5. 渲染節點式檢核地圖 (Node Map)
+    // ==========================================
+    function renderNodeMap() {
+      const container = document.getElementById('nodesContainer');
+      container.innerHTML = '';
+
+      const completedCount = Object.keys(userProgress.completedNodes).length;
+      document.getElementById('completedNodeCount').textContent = completedCount;
+
+      LESSON_NODES.forEach(node => {
+        const isCompleted = !!userProgress.completedNodes[node.id];
+        const isUnlocked = teacherMode || node.id <= userProgress.unlockedNode;
+        const record = userProgress.completedNodes[node.id];
+
+        // 預覽前幾個單字標籤
+        const previewTags = node.items.map(i => i.word).join(' ・ ');
+
+        const card = document.createElement('div');
+        card.className = `relative rounded-3xl p-6 border-2 transition-all duration-200 flex flex-col justify-between ${
+          isCompleted
+            ? 'bg-white border-emerald-400 shadow-md hover:shadow-lg'
+            : isUnlocked
+              ? 'bg-white border-indigo-500 shadow-lg hover:shadow-xl cursor-pointer transform hover:-translate-y-1'
+              : 'bg-slate-100/80 border-slate-200 opacity-75 cursor-not-allowed'
+        }`;
+
+        if (isUnlocked) {
+          card.onclick = () => openNodeStudy(node.id);
+        } else {
+          card.onclick = () => showToast(`請先完成「節點 ${node.id - 1}」的發音與例句檢核以解鎖！`, 'info');
+        }
+
+        // 狀態徽章
+        let statusHtml = '';
+        if (isCompleted) {
+          statusHtml = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">
+            <i class="fa-solid fa-circle-check"></i> 已通關 (${record.pronounceRate}% 發音 / ${record.clozeRate}% 拼字)
+          </span>`;
+        } else if (isUnlocked) {
+          statusHtml = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-700 animate-pulse">
+            <i class="fa-solid fa-play"></i> 進行中・點擊開始
+          </span>`;
+        } else {
+          statusHtml = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-500">
+            <i class="fa-solid fa-lock"></i> 尚未解鎖
+          </span>`;
+        }
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-black uppercase tracking-wider px-2.5 py-1 rounded-lg ${
+                isCompleted ? 'bg-emerald-600 text-white' : isUnlocked ? 'bg-indigo-600 text-white' : 'bg-slate-400 text-white'
+              }">
+                ${node.lessonLabel}
+              </span>
+              ${statusHtml}
+            </div>
+
+            <h3 class="text-xl sm:text-2xl font-black text-slate-800 mb-1">${node.rangeTitle}</h3>
+            <p class="text-xs sm:text-sm font-semibold text-slate-500 mb-4">${node.subtitle}</p>
+
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 mb-5">
+              <div class="text-[11px] font-bold text-slate-400 mb-1">本節點收錄單字/片語（共 ${node.items.length} 個）：</div>
+              <p class="text-xs font-bold text-slate-700 leading-relaxed">${previewTags}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span class="text-xs font-bold ${isUnlocked ? 'text-indigo-600' : 'text-slate-400'}">
+              ${isCompleted ? '點擊可再次複習與重測' : isUnlocked ? '進入單字解析與發音檢核' : '完成前一堂課自動開啟'}
+            </span>
+            <div class="w-9 h-9 rounded-full flex items-center justify-center ${
+              isCompleted ? 'bg-emerald-100 text-emerald-600' : isUnlocked ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-400'
+            }">
+              <i class="fa-solid ${isCompleted ? 'fa-rotate-right' : isUnlocked ? 'fa-arrow-right' : 'fa-lock'}"></i>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // ==========================================
+    // 6. 單字/片語解析學習階段 (Study Mode)
+    // ==========================================
+    function openNodeStudy(nodeId) {
+      activeNode = LESSON_NODES.find(n => n.id === nodeId);
+      if (!activeNode) return;
+      currentStudyIndex = 0;
+      renderStudyCard();
+      switchView('studyView');
+    }
+
+    function renderStudyCard() {
+      const item = activeNode.items[currentStudyIndex];
+      const total = activeNode.items.length;
+
+      document.getElementById('studyNodeTitle').textContent = `${activeNode.lessonLabel}：${activeNode.rangeTitle}`;
+      document.getElementById('studyProgressText').textContent = `${currentStudyIndex + 1} / ${total}`;
+      document.getElementById('studyProgressBar').style.width = `${((currentStudyIndex + 1) / total) * 100}%`;
+
+      document.getElementById('cardIndexBadge').textContent = `#${item.id}`;
+      document.getElementById('cardPos').textContent = item.pos;
+      document.getElementById('cardPhonetic').textContent = item.phonetic;
+      document.getElementById('cardWord').textContent = item.word;
+      document.getElementById('cardMeaning').textContent = item.meaning;
+      document.getElementById('cardAnalysis').textContent = item.analysis;
+
+      // 渲染課本例句（高亮目標單字）
+      const examplesContainer = document.getElementById('cardExamplesList');
+      examplesContainer.innerHTML = '';
+
+      item.examples.forEach((ex, idx) => {
+        const highlightedEn = highlightTargetWord(ex.en, item.word);
+        const div = document.createElement('div');
+        div.className = 'p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-indigo-200 transition flex items-start justify-between gap-3';
+        div.innerHTML = `
+          <div class="space-y-1">
+            <p class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed">${highlightedEn}</p>
+            <p class="text-xs sm:text-sm text-slate-500">${ex.zh}</p>
+          </div>
+          <button onclick="speakText('${ex.en.replace(/'/g, "\\'")}', 0.95)" class="shrink-0 w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 hover:text-indigo-600 text-slate-500 flex items-center justify-center transition" title="朗讀此例句">
+            <i class="fa-solid fa-volume-low text-xs"></i>
+          </button>
+        `;
+        examplesContainer.appendChild(div);
+      });
+
+      // 控制上下頁與進入測驗按鈕
+      document.getElementById('prevWordBtn').disabled = currentStudyIndex === 0;
+      if (currentStudyIndex === total - 1) {
+        document.getElementById('nextWordBtn').classList.add('hidden');
+        document.getElementById('startQuizBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('nextWordBtn').classList.remove('hidden');
+        document.getElementById('startQuizBtn').classList.add('hidden');
+      }
+
+      // 自動朗讀一次單字加強印象
+      speakText(item.word, 1.0);
+    }
+
+    // 智慧高亮例句中的單字變化形（如 apply -> applied, scream -> screams, look for -> looked for）
+    function highlightTargetWord(sentence, baseWord) {
+      const words = baseWord.split(' ');
+      if (words.length > 1) {
+        // 片語：比對第一個動詞的常見變化或整組片語
+        const firstStem = words[0].slice(0, Math.max(3, words[0].length - 1));
+        const rest = words.slice(1).join('\\s+');
+        const regex = new RegExp(`\\b(${firstStem}[a-z]*\\s+${rest})\\b`, 'gi');
+        return sentence.replace(regex, '<span class="text-indigo-700 bg-indigo-100/80 px-1.5 py-0.5 rounded font-bold">$1</span>');
+      } else {
+        const stem = baseWord.length > 4 ? baseWord.slice(0, baseWord.length - 1) : baseWord;
+        const regex = new RegExp(`\\b(${stem}[a-z]*)\\b`, 'gi');
+        return sentence.replace(regex, '<span class="text-indigo-700 bg-indigo-100/80 px-1.5 py-0.5 rounded font-bold">$1</span>');
+      }
+    }
+
+    function prevStudyWord() {
+      if (currentStudyIndex > 0) {
+        currentStudyIndex--;
+        renderStudyCard();
+      }
+    }
+
+    function nextStudyWord() {
+      if (currentStudyIndex < activeNode.items.length - 1) {
+        currentStudyIndex++;
+        renderStudyCard();
+      }
+    }
+
+    // ==========================================
+    // 7. Web Speech API 真人語音合成 (TTS)
+    // ==========================================
+    function speakText(text, rate = 1.0) {
+      if (!('speechSynthesis' in window)) {
+        showToast('您的瀏覽器不支援語音朗讀功能', 'error');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = rate;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakCurrentWord(rate) {
+      const item = activeNode.items[currentStudyIndex];
+      speakText(item.word, rate);
+    }
+
+    function speakCurrentSentence() {
+      const item = activeNode.items[currentStudyIndex];
+      if (item.examples && item.examples.length > 0) {
+        speakText(item.examples[0].en, 0.95);
+      }
+    }
+
+    function speakQuizTarget() {
+      const item = activeNode.items[currentQuizIndex];
+      speakText(item.word, 0.95);
+    }
+
+    // ==========================================
+    // 8. 發音檢測與課本例句檢核 (Quiz Mode)
+    // ==========================================
+    function startQuizMode() {
+      currentQuizIndex = 0;
+      quizResults = activeNode.items.map(item => ({
+        id: item.id,
+        word: item.word,
+        pronounced: false,
+        clozeCorrect: false
+      }));
+      renderQuizItem();
+      switchView('quizView');
+    }
+
+    function backToStudy() {
+      stopSpeech();
+      if (recognitionInstance && isRecording) {
+        recognitionInstance.stop();
+      }
+      renderStudyCard();
+      switchView('studyView');
+    }
+
+    function renderQuizItem() {
+      const item = activeNode.items[currentQuizIndex];
+      const total = activeNode.items.length;
+
+      currentItemPronounced = false;
+      currentItemClozeDone = false;
+
+      document.getElementById('quizNodeBadge').textContent = `${activeNode.lessonLabel} 過關檢核`;
+      document.getElementById('quizProgressText').textContent = `${currentQuizIndex + 1} / ${total}`;
+      document.getElementById('quizProgressBar').style.width = `${((currentQuizIndex + 1) / total) * 100}%`;
+
+      document.getElementById('quizMeaningHint').textContent = item.meaning;
+      document.getElementById('quizPosHint').textContent = item.pos;
+      document.getElementById('quizTargetDisplay').textContent = item.word;
+      document.getElementById('quizPhoneticHint').textContent = item.phonetic;
+
+      // 重設發音區 UI
+      const pBadge = document.getElementById('pronunciationStatusBadge');
+      pBadge.textContent = '尚未檢測';
+      pBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-600';
+
+      const micBtn = document.getElementById('micBtn');
+      micBtn.className = 'w-20 h-20 rounded-full bg-gradient-to-tr from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white shadow-lg flex flex-col items-center justify-center transition transform active:scale-95 focus:outline-none';
+      document.getElementById('micIcon').className = 'fa-solid fa-microphone text-2xl mb-1';
+      document.getElementById('micBtnLabel').textContent = '點擊唸出';
+      document.getElementById('speechFeedbackBox').innerHTML = '<p class="text-xs text-slate-500">點擊麥克風後，請清晰唸出英文單字或片語</p>';
+
+      // 重設例句克漏字區 UI
+      const cBadge = document.getElementById('clozeStatusBadge');
+      cBadge.textContent = '待作答';
+      cBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-600';
+
+      // 將底線部分高亮顯示
+      const formattedCloze = item.cloze.sentenceEn.replace(/([a-zA-Z]*_+[_a-zA-Z]*)/g, '<span class="text-indigo-600 font-mono font-black bg-indigo-50 px-1.5 py-0.5 rounded border-b-2 border-indigo-400">$1</span>');
+      document.getElementById('clozeSentenceEn').innerHTML = formattedCloze;
+      document.getElementById('clozeSentenceZh').textContent = item.cloze.sentenceZh;
+
+      const input = document.getElementById('clozeInput');
+      input.value = '';
+      input.disabled = false;
+      input.className = 'flex-1 px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none font-bold text-slate-800 bg-white';
+
+      const cMsg = document.getElementById('clozeFeedbackMsg');
+      cMsg.classList.add('hidden');
+
+      // 下一題按鈕狀態
+      const nextBtn = document.getElementById('nextQuizBtn');
+      nextBtn.disabled = true;
+      document.getElementById('nextQuizBtnText').textContent =
+        currentQuizIndex === total - 1 ? '完成全部檢核，查看通關成績' : '完成本題檢核，前往下一題';
+    }
+
+    // ------------------------------------------
+    // 語音辨識核心 (Web Speech Recognition)
+    // ------------------------------------------
+    function startSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('此瀏覽器不支援麥克風語音辨識，請使用下方備用跟讀按鈕', 'error');
+        return;
+      }
+
+      if (isRecording && recognitionInstance) {
+        recognitionInstance.stop();
+        return;
+      }
+
+      const targetWord = activeNode.items[currentQuizIndex].word.toLowerCase().trim();
+      recognitionInstance = new SpeechRecognition();
+      recognitionInstance.lang = 'en-US';
+      recognitionInstance.interimResults = false;
+      recognitionInstance.maxAlternatives = 3;
+
+      const micBtn = document.getElementById('micBtn');
+      const micIcon = document.getElementById('micIcon');
+      const micLabel = document.getElementById('micBtnLabel');
+      const feedbackBox = document.getElementById('speechFeedbackBox');
+
+      recognitionInstance.onstart = () => {
+        isRecording = true;
+        micBtn.classList.remove('from-indigo-600', 'to-blue-500');
+        micBtn.classList.add('bg-rose-600', 'mic-recording');
+        micIcon.className = 'fa-solid fa-wave-square text-2xl mb-1';
+        micLabel.textContent = '聆聽中...';
+        feedbackBox.innerHTML = '<p class="text-xs font-bold text-rose-600 animate-pulse">請對著麥克風大聲唸出英文...</p>';
+      };
+
+      recognitionInstance.onresult = (event) => {
+        const transcripts = [];
+        for (let i = 0; i < event.results[0].length; i++) {
+          transcripts.push(event.results[0][i].transcript.toLowerCase().trim());
+        }
+        const spokenPrimary = transcripts[0];
+
+        // 彈性比對（包含完全相符、編輯距離容錯、或包含目標片語）
+        const isMatch = transcripts.some(t => evaluatePronunciationMatch(t, targetWord));
+
+        if (isMatch) {
+          markPronunciationPassed(spokenPrimary);
+        } else {
+          feedbackBox.innerHTML = `
+            <p class="text-xs font-bold text-rose-600">系統聽到：「<span class="underline">${spokenPrimary}</span>」</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">再試一次！可先點擊上方喇叭聽示範音，或使用下方備用檢核。</p>
+          `;
+        }
+      };
+
+      recognitionInstance.onerror = (event) => {
+        isRecording = false;
+        resetMicButtonVisual();
+        let errMsg = '未偵測到清晰語音，請再試一次。';
+        if (event.error === 'not-allowed') {
+          errMsg = '麥克風權限被拒絕，請允許麥克風或點擊下方備用跟讀按鈕。';
+        }
+        feedbackBox.innerHTML = `<p class="text-xs font-bold text-amber-600">${errMsg}</p>`;
+      };
+
+      recognitionInstance.onend = () => {
+        isRecording = false;
+        if (!currentItemPronounced) {
+          resetMicButtonVisual();
+        }
+      };
+
+      try {
+        recognitionInstance.start();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function resetMicButtonVisual() {
+      const micBtn = document.getElementById('micBtn');
+      micBtn.className = 'w-20 h-20 rounded-full bg-gradient-to-tr from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white shadow-lg flex flex-col items-center justify-center transition transform active:scale-95 focus:outline-none';
+      document.getElementById('micIcon').className = 'fa-solid fa-microphone text-2xl mb-1';
+      document.getElementById('micBtnLabel').textContent = '點擊唸出';
+    }
+
+    // 發音比對演算法（支援同音容錯與 Levenshtein 相似度）
+    function evaluatePronunciationMatch(spoken, target) {
+      const cleanSpoken = spoken.replace(/[.,!?'"-]/g, '').trim();
+      const cleanTarget = target.replace(/[.,!?'"-]/g, '').trim();
+
+      if (cleanSpoken === cleanTarget || cleanSpoken.includes(cleanTarget)) return true;
+
+      // 針對 bare/bear 等常見同音辨識容錯
+      if (cleanTarget === 'bare' && cleanSpoken === 'bear') return true;
+      if (cleanTarget === 'tons of' && (cleanSpoken === 'tons of' || cleanSpoken === 'tons off')) return true;
+
+      // 計算字串相似度 (大於 75% 視為發音正確)
+      const dist = levenshteinDistance(cleanSpoken, cleanTarget);
+      const maxLen = Math.max(cleanSpoken.length, cleanTarget.length);
+      const similarity = 1 - dist / maxLen;
+      return similarity >= 0.75;
+    }
+
+    function levenshteinDistance(a, b) {
+      const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+      for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+      for (let i = 1; i <= b.length; i++) {
+        for (let j = 1; j <= a.length; j++) {
+          if (b.charAt(i - 1) === a.charAt(j - 1)) {
+            matrix[i][j] = matrix[i - 1][j - 1];
+          } else {
+            matrix[i][j] = Math.min(
+              matrix[i - 1][j - 1] + 1,
+              matrix[i][j - 1] + 1,
+              matrix[i - 1][j] + 1
+            );
+          }
+        }
+      }
+      return matrix[b.length][a.length];
+    }
+
+    function markPronunciationPassed(recognizedText) {
+      currentItemPronounced = true;
+      quizResults[currentQuizIndex].pronounced = true;
+
+      const pBadge = document.getElementById('pronunciationStatusBadge');
+      pBadge.textContent = '發音通過 ✓';
+      pBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-700';
+
+      const micBtn = document.getElementById('micBtn');
+      micBtn.className = 'w-20 h-20 rounded-full bg-emerald-500 text-white shadow-lg flex flex-col items-center justify-center transition';
+      document.getElementById('micIcon').className = 'fa-solid fa-check text-2xl mb-1';
+      document.getElementById('micBtnLabel').textContent = '通過檢測';
+
+      document.getElementById('speechFeedbackBox').innerHTML = `
+        <p class="text-xs font-extrabold text-emerald-700">
+          <i class="fa-solid fa-circle-check mr-1"></i>發音標準！（辨識結果：${recognizedText}）
+        </p>
+      `;
+
+      checkIfBothTasksDone();
+    }
+
+    function manualPassPronunciation() {
+      const targetWord = activeNode.items[currentQuizIndex].word;
+      speakText(targetWord, 0.95);
+      markPronunciationPassed(`${targetWord} (跟讀自我檢核)`);
+      showToast('已完成跟讀發音檢核！', 'success');
+    }
+
+    // ------------------------------------------
+    // 課本例句克漏字檢查 (Cloze Check)
+    // ------------------------------------------
+    function checkClozeAnswer() {
+      const item = activeNode.items[currentQuizIndex];
+      const inputEl = document.getElementById('clozeInput');
+      const userAns = inputEl.value.trim().toLowerCase().replace(/\s+/g, ' ');
+      const correctAns = item.cloze.answer.toLowerCase().trim();
+      const feedbackEl = document.getElementById('clozeFeedbackMsg');
+      const cBadge = document.getElementById('clozeStatusBadge');
+
+      if (!userAns) {
+        showToast('請先輸入克漏字答案！', 'info');
+        return;
+      }
+
+      if (userAns === correctAns) {
+        currentItemClozeDone = true;
+        quizResults[currentQuizIndex].clozeCorrect = true;
+
+        cBadge.textContent = '拼字正確 ✓';
+        cBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-700';
+
+        inputEl.disabled = true;
+        inputEl.className = 'flex-1 px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-extrabold text-emerald-800';
+
+        // 顯示完整解答句子
+        const completedSentence = item.cloze.sentenceEn.replace(/([a-zA-Z]*_+[_a-zA-Z]*(?:\s+_+)?)/g, `<span class="text-emerald-700 font-black underline">${item.cloze.answer}</span>`);
+        document.getElementById('clozeSentenceEn').innerHTML = completedSentence;
+
+        feedbackEl.textContent = '太棒了！完全符合課本例句拼字與文法變化！';
+        feedbackEl.className = 'text-xs font-extrabold text-emerald-700 block';
+
+        speakText(item.cloze.sentenceEn.replace(/([a-zA-Z]*_+[_a-zA-Z]*(?:\s+_+)?)/g, item.cloze.answer), 0.95);
+        checkIfBothTasksDone();
+      } else {
+        cBadge.textContent = '請再試試';
+        cBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-700';
+        feedbackEl.innerHTML = `拼字或詞性變化（時態 / 單複數）有誤喔！提示：<span class="underline">${item.cloze.answer}</span>`;
+        feedbackEl.className = 'text-xs font-bold text-rose-600 block';
+      }
+    }
+
+    function checkIfBothTasksDone() {
+      if (currentItemPronounced && currentItemClozeDone) {
+        document.getElementById('nextQuizBtn').disabled = false;
+      }
+    }
+
+    function nextQuizItem() {
+      if (currentQuizIndex < activeNode.items.length - 1) {
+        currentQuizIndex++;
+        renderQuizItem();
+      } else {
+        finishNodeCheckpoint();
+      }
+    }
+
+    // ==========================================
+    // 9. 節點通關結算與成績複製回報
+    // ==========================================
+    function finishNodeCheckpoint() {
+      const total = quizResults.length;
+      const pronouncePassed = quizResults.filter(r => r.pronounced).length;
+      const clozePassed = quizResults.filter(r => r.clozeCorrect).length;
+
+      const pronounceRate = Math.round((pronouncePassed / total) * 100);
+      const clozeRate = Math.round((clozePassed / total) * 100);
+
+      const now = new Date();
+      const timestamp = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      // 儲存通關紀錄並解鎖下一節點
+      userProgress.completedNodes[activeNode.id] = {
+        pronounceRate,
+        clozeRate,
+        timestamp
+      };
+      if (activeNode.id >= userProgress.unlockedNode && activeNode.id < LESSON_NODES.length) {
+        userProgress.unlockedNode = activeNode.id + 1;
+      }
+      saveProgress();
+
+      // 更新結算畫面
+      document.getElementById('resultNodeTitle').textContent = `${activeNode.lessonLabel} (${activeNode.rangeTitle}) 通關完成！`;
+      document.getElementById('resStudentInfo').textContent = `${currentUser.classId}班 ${currentUser.seatId}號`;
+      document.getElementById('resTimestamp').textContent = timestamp;
+      document.getElementById('resPronounceRate').textContent = `${pronounceRate}%`;
+      document.getElementById('resClozeRate').textContent = `${clozeRate}%`;
+
+      // 準備複製給老師的成績字串
+      const reportText = `【龍騰英文 B1 L7 單字發音檢測回報】\n班級座號：${currentUser.classId}班 ${currentUser.seatId}號\n完成節點：${activeNode.lessonLabel} (${activeNode.rangeTitle})\n發音檢測通過率：${pronounceRate}% (${pronouncePassed}/${total})\n課本例句正確率：${clozeRate}% (${clozePassed}/${total})\n完成時間：${timestamp}`;
+      document.getElementById('copyReportTextarea').value = reportText;
+
+      switchView('resultView');
+    }
+
+    function copyScoreReport() {
+      const textarea = document.getElementById('copyReportTextarea');
+      textarea.classList.remove('sr-only');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('成績報告已複製！可直接貼上回傳給老師', 'success');
+      } catch (err) {
+        showToast('複製失敗，請手動截圖畫面回報', 'error');
+      }
+      textarea.classList.add('sr-only');
+    }
+  </script>
+</body>
+</html>
